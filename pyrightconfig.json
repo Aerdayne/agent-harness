@@ -1,0 +1,35 @@
+{
+  "include": [
+    "harness",
+    "demo",
+    "tests"
+  ],
+  "venvPath": ".",
+  "venv": ".venv",
+  "reportAny": false,
+  "reportExplicitAny": false,
+  "reportUnusedCallResult": false,
+  "reportUnusedParameter": false,
+  "reportCallInDefaultInitializer": false,
+  "executionEnvironments": [
+    {
+      "root": "tests",
+      "extraPaths": [
+        "."
+      ],
+      "reportUnusedFunction": false,
+      "reportUnknownMemberType": false,
+      "reportUnusedClass": false
+    },
+    {
+      "root": "demo",
+      "extraPaths": [
+        "."
+      ],
+      "reportUnknownMemberType": false
+    },
+    {
+      "root": "."
+    }
+  ]
+}

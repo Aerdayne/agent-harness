@@ -1,0 +1,47 @@
+[project]
+name = "harness"
+version = "0"
+requires-python = ">=3.15"
+dependencies = [
+    "anthropic==1.17.0",
+    "k8s-agent-sandbox[async,grpc]==1.0.15",
+    "openai==3.76.1",
+    "pydantic==2.14.4",
+    "redis==8.2.1",
+    "starlette==1.11.2",
+    "temporalio==1.38.0",
+    "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.40.3",
+    "pytest",
+    "pytest-asyncio",
+    "pytest-describe",
+    "pytest-timeout",
+    "ruff",
+]
+
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib -m 'not cluster'"
+markers = ["cluster: needs the Kubernetes cluster with the sandbox controller"]
+testpaths = ["tests"]
+python_files = ["*_spec.py"]
+python_functions = ["it_*"]
+describe_prefixes = ["describe_"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+timeout = 60
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "E", "F", "FURB", "I", "N", "PERF", "PT", "RET", "RUF", "SIM", "UP", "W"]
+ignore = ["ASYNC109"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ASYNC110"]

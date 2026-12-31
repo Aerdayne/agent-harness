@@ -1,0 +1,65 @@
+[tools]
+python = "3.15.3"
+uv = "0.13.13"
+redis = "8.12.2"
+temporal = "1.11.0"
+
+[env]
+KUBERNETES_CONTEXT = "orbstack"
+TEMPORAL_ADDRESS = "127.0.0.1:7233"
+WORKFLOW_TASK_QUEUE = "workflows"
+REDIS_URL = "redis://localhost:6379"
+MODEL = "claude-opus-5-6"
+API_PORT = "8000"
+
+[tasks.setup]
+description = "Install the dependencies into .venv"
+run = "uv sync --locked"
+
+[tasks.format]
+description = "Format and apply the safe lint fixes"
+run = ["uv run ruff format .", "uv run ruff check --fix ."]
+
+[tasks.lint]
+description = "Check formatting and lint rules"
+run = ["uv run ruff format --check .", "uv run ruff check ."]
+
+[tasks.types]
+description = "Type-check with basedpyright"
+run = "uv run basedpyright"
+
+[tasks.test]
+description = "Run the specs against a local Temporal server and Redis"
+run = "uv run pytest"
+
+[tasks.check]
+description = "Run every check"
+depends = ["lint", "types", "test"]
+
+[tasks.sandboxes-setup]
+description = "Install the sandbox controller and the warm pool into the local Kubernetes cluster"
+run = [
+  "kubectl --context $KUBERNETES_CONTEXT apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.15/sandbox-with-extensions.yaml",
+  "kubectl --context $KUBERNETES_CONTEXT --namespace agent-sandbox-system rollout status deployment/agent-sandbox-controller --timeout 120s",
+  "kubectl --context $KUBERNETES_CONTEXT apply -f kubernetes/sandboxes.yaml",
+]
+
+[tasks.test-sandboxes]
+description = "Run the sandbox specs against the local Kubernetes cluster"
+run = "uv run pytest -m cluster --timeout 180"
+
+[tasks.temporal]
+description = "Run a local Temporal server"
+run = "temporal server start-dev"
+
+[tasks.redis]
+description = "Run a local Redis without persistence"
+run = "redis-server --bind 127.0.0.1 --save '' --appendonly no"
+
+[tasks.worker]
+description = "Run the worker process; needs the Temporal server, Redis and the keys of both providers"
+run = "uv run python -m demo.worker"
+
+[tasks.api]
+description = "Run the API process; needs the Temporal server and Redis"
+run = "uv run python -m demo.api"
